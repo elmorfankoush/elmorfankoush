@@ -334,6 +334,9 @@ if (location.pathname.endsWith("index.html")) {
 
       <div class="player-wrap" id="playerWrap" onclick="handleWrapClick()">
         <video id="mainVideo" preload="metadata" playsinline></video>
+        <canvas id="vidFreeze" class="vid-freeze"></canvas>
+        <div class="vid-cover" id="vidCover"><div class="vid-cover-icon" id="vidCoverIcon"></div><div class="vid-cover-title" id="vidCoverTitle"></div></div>
+        <div class="vid-spinner" id="vidSpinner"></div>
 
         <!-- PATH PROGRESS -->
         <div id="pathProgress">
