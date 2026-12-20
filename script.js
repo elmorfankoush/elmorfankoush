@@ -133,48 +133,6 @@ const ctrl        = document.querySelector('.player-controls');
 let curSeg    = '';
 let ctrlTimer = null;
 
-// ══ منع الشاشة السودة: غلاف تحميل + تجميد آخر فريم + سبينر ══
-const vFreeze  = document.getElementById('vidFreeze');
-const vCover   = document.getElementById('vidCover');
-const vSpinner = document.getElementById('vidSpinner');
-
-function freezeFrame(){
-  try{
-    if(!vFreeze || !vid.videoWidth || vid.readyState < 2) return;
-    vFreeze.width  = vid.videoWidth;
-    vFreeze.height = vid.videoHeight;
-    vFreeze.getContext('2d').drawImage(vid, 0, 0, vFreeze.width, vFreeze.height);
-    vFreeze.classList.add('on');
-  }catch(e){}
-  if(vSpinner) vSpinner.classList.add('on');
-}
-
-function showCover(ep){
-  if(!vCover) return;
-  const num  = String(ep).padStart(2,'0');
-  const card = [...document.querySelectorAll('.ep-card')].find(c => {
-    const n = c.querySelector('.ep-num');
-    return n && n.textContent.trim() === num;
-  });
-  const bg   = card && card.querySelector('.ep-thumb-bg');
-  const icon = card && card.querySelector('.ep-thumb-icon');
-  vCover.style.background = (bg && bg.style.background) || '#0b0b14';
-  document.getElementById('vidCoverIcon').textContent  = icon ? icon.textContent : '';
-  document.getElementById('vidCoverTitle').textContent = 'الحلقة ' + (EP_NAMES[ep] || ep) + (EPISODES[ep] ? ': ' + EPISODES[ep].title : '');
-  if(vFreeze) vFreeze.classList.remove('on');
-  vCover.classList.add('on');
-  if(vSpinner) vSpinner.classList.add('on');
-}
-
-function hideLoadingLayers(){
-  if(vFreeze)  vFreeze.classList.remove('on');
-  if(vCover)   vCover.classList.remove('on');
-  if(vSpinner) vSpinner.classList.remove('on');
-}
-['loadeddata','playing','canplay','error','ended'].forEach(ev => vid.addEventListener(ev, hideLoadingLayers));
-['waiting','stalled'].forEach(ev => vid.addEventListener(ev, () => { if(vSpinner) vSpinner.classList.add('on'); }));
-showCover(1);   /* أول تحميل للصفحة */
-
 // ══ preloadNext — يحمّل الفيديو الجاي في hidden video elements ══
 const _preloadCache = {};
 const _preloadEls   = {};
@@ -220,12 +178,10 @@ function loadSeg(seg, play=false){
       document.body.removeChild(cached);
     }
     delete _preloadEls[url];
-    freezeFrame();
     vid.src = url;
     /* مش بنعمل load() لو الـ src مش اتغير — المتصفح بيحتفظ بالـ cache */
     if (vid.src !== url) vid.load();
   } else {
-    freezeFrame();
     vid.src = url;
     vid.load();
   }
@@ -301,7 +257,6 @@ function loadEpisode(ep) {
   curSeg = '';
 
   // ابدأ تحميل الـ intro فوراً قبل الانتظار
-  showCover(ep);
   vid.src = VIDEOS['intro'];
   vid.load();
 
@@ -410,7 +365,6 @@ function choosePath(path){
   // ابدأ تحميل الفيديو فوراً قبل ما الـ overlay يتخفى
   const seg = path + '_1';
   const url = VIDEOS[seg];
-  freezeFrame();
   vid.src = url;
   vid.load();
   // خفّي الـ overlay
@@ -439,7 +393,6 @@ function choosePath(path){
 function goNext(seg){
   const url = VIDEOS[seg];
   // ابدأ تحميل الفيديو فوراً قبل ما الـ overlay يتخفى
-  freezeFrame();
   vid.src = url;
   vid.load();
   hideOverlay();
